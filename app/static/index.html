@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Noto+Sans+Devanagari:wght@400;600&family=Sora:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/static/css/styles.css?v=20260320b" />
+    <link rel="stylesheet" href="/static/css/styles.css?v=20260320c" />
   </head>
   <body>
     <div class="app">
@@ -58,22 +58,13 @@
           <ul id="fileList" class="file-list"></ul>
           <p id="fileEmpty" class="empty-hint">No files yet. Upload a PDF.</p>
         </div>
-
-        <div class="side-excel">
-          <div class="side-excel-head">
-            <h2 class="side-heading">Excel preview</h2>
-            <button type="button" id="downloadAllBtn" class="btn-side">Download all</button>
-          </div>
-          <div id="excelPreview" class="excel-preview"></div>
-          <p id="excelEmpty" class="empty-hint">Completed metadata rows appear here.</p>
-        </div>
       </aside>
 
       <main class="main">
         <header class="main-header">
           <div>
             <h1>Upload &amp; track</h1>
-            <p class="lede">Select a completed file to view / edit metadata. Download Excel anytime.</p>
+            <p class="lede">Each finished PDF adds one row to the Excel sheet below — in upload order.</p>
           </div>
           <div id="healthPill" class="health-pill" title="API health">…</div>
         </header>
@@ -90,9 +81,23 @@
           <p id="uploadStatus" class="upload-status" aria-live="polite"></p>
         </section>
 
+        <section class="panel excel-page" aria-labelledby="excelTitle">
+          <div class="panel-head">
+            <div>
+              <h2 id="excelTitle">Excel sheet</h2>
+              <p id="excelHint" class="excel-hint">0 rows · rows join as each PDF completes</p>
+            </div>
+            <div class="meta-actions">
+              <button type="button" id="downloadAllBtn" class="btn-primary">Download Excel</button>
+            </div>
+          </div>
+          <div id="excelPreview" class="excel-sheet"></div>
+          <p id="excelEmpty" class="empty-hint">No completed metadata yet. Upload PDFs — finished ones appear here one by one.</p>
+        </section>
+
         <section id="metaPanel" class="panel meta-panel" aria-labelledby="metaTitle" hidden>
           <div class="panel-head">
-            <h2 id="metaTitle">Metadata</h2>
+            <h2 id="metaTitle">Edit metadata</h2>
             <div class="meta-actions">
               <button type="button" id="metaSaveBtn" class="btn-primary">Save</button>
               <button type="button" id="metaDownloadBtn" class="btn-ghost">Download Excel</button>
@@ -124,6 +129,6 @@
     </div>
 
     <div id="toast" class="toast" hidden></div>
-    <script src="/static/js/app.js?v=20260320b"></script>
+    <script src="/static/js/app.js?v=20260320c"></script>
   </body>
 </html>

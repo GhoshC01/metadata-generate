@@ -583,26 +583,6 @@ body {
   z-index: 40;
 }
 
-.side-excel {
-  margin-top: 0.4rem;
-  max-height: 240px;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.side-excel-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.4rem;
-  margin-bottom: 0.4rem;
-}
-
-.side-excel-head .side-heading {
-  margin: 0;
-}
-
 .btn-side {
   appearance: none;
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -617,48 +597,100 @@ body {
   white-space: nowrap;
 }
 
-.excel-preview {
+.excel-page {
+  min-height: 320px;
+}
+
+.excel-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.excel-sheet {
   overflow: auto;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.2);
-  flex: 1;
-  min-height: 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fffdf8;
+  max-height: min(70vh, 640px);
+  box-shadow: inset 0 0 0 1px rgba(19, 38, 31, 0.03);
 }
 
 .excel-table {
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   width: max-content;
   min-width: 100%;
-  font-size: 0.65rem;
+  font-size: 0.78rem;
 }
 
 .excel-table th,
 .excel-table td {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 0.35rem 0.45rem;
+  border-right: 1px solid #d9d0c0;
+  border-bottom: 1px solid #d9d0c0;
+  padding: 0.55rem 0.65rem;
   text-align: left;
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #e8dfd2;
+  vertical-align: top;
+  min-width: 110px;
+  max-width: 220px;
+  color: var(--ink);
+  background: #fffdf8;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.35;
 }
 
 .excel-table th {
-  background: rgba(16, 85, 96, 0.85);
+  background: #105560;
   color: #fff;
   position: sticky;
   top: 0;
+  z-index: 2;
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+.excel-table th.col-index,
+.excel-table td.col-index {
+  min-width: 48px;
+  max-width: 56px;
+  text-align: center;
+  position: sticky;
+  left: 0;
   z-index: 1;
+  background: #eff7f7;
+  font-variant-numeric: tabular-nums;
+}
+
+.excel-table th.col-index {
+  z-index: 3;
+  background: #0d464e;
+}
+
+.excel-table tbody tr:nth-child(even) td {
+  background: #f7f3ea;
+}
+
+.excel-table tbody tr:nth-child(even) td.col-index {
+  background: #e4efef;
 }
 
 .excel-table tr.is-active td {
-  background: rgba(196, 92, 38, 0.28);
+  background: #f4e0d2 !important;
 }
 
-.excel-table tr {
+.excel-table tr.is-active td.col-index {
+  background: #e8cbb8 !important;
+}
+
+.excel-table tbody tr {
   cursor: pointer;
+}
+
+.excel-table tbody tr:hover td {
+  background: #efe7d6;
 }
 
 .meta-panel .meta-actions {
@@ -739,8 +771,8 @@ body {
     max-height: 180px;
   }
 
-  .side-excel {
-    max-height: 180px;
+  .excel-sheet {
+    max-height: 55vh;
   }
 
   .meta-form {

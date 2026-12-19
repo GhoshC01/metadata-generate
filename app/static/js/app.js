@@ -45,6 +45,7 @@
     metaDeleteBtn: document.getElementById("metaDeleteBtn"),
     excelPreview: document.getElementById("excelPreview"),
     excelEmpty: document.getElementById("excelEmpty"),
+    excelHint: document.getElementById("excelHint"),
     downloadAllBtn: document.getElementById("downloadAllBtn"),
     keyGate: document.getElementById("keyGate"),
     sessionBar: document.getElementById("sessionBar"),
@@ -65,6 +66,7 @@
   let editingJobId = null;
   let sessionHours = DEFAULT_SESSION_HOURS;
   let sessionTimer = null;
+  let activePollTimer = null;
   let cachedKey = "";
 
   function readSession() {
@@ -175,6 +177,7 @@
     selectedId = null;
     editingJobId = null;
     lastJobsSignature = "";
+    stopActivePolling();
     hideMetadataEditor();
     showLoggedOut();
     renderAll();
@@ -346,6 +349,7 @@
   }
 
   function renderExcelPreview() {
+    // Join rows in FIFO upload order as each PDF completes.
     const completed = jobs
       .filter((j) => j.status === "completed" && j.metadata)
       .slice()
@@ -353,28 +357,58 @@
 
     els.excelPreview.innerHTML = "";
     els.excelEmpty.hidden = completed.length > 0;
+    if (els.excelHint) {
+      els.excelHint.textContent = `${completed.length} row${completed.length === 1 ? "" : "s"} · joined in upload order`;
+    }
     if (!completed.length) return;
 
     const table = document.createElement("table");
     table.className = "excel-table";
     const thead = document.createElement("thead");
-    thead.innerHTML = `<tr>${META_FIELDS.map((f) => `<th>${escapeHtml(f)}</th>`).join("")}</tr>`;
+    thead.innerHTML = `<tr><th class="col-index">#</th>${META_FIELDS.map(
+      (f) => `<th>${escapeHtml(f)}</th>`
+    ).join("")}</tr>`;
     table.appendChild(thead);
     const tbody = document.createElement("tbody");
-    for (const job of completed) {
+    completed.forEach((job, index) => {
       const tr = document.createElement("tr");
       if (job.job_id === selectedId) tr.classList.add("is-active");
-      tr.innerHTML = META_FIELDS.map((f) => {
+      const cells = META_FIELDS.map((f) => {
         const v = job.metadata?.[f];
-        return `<td title="${escapeAttr(v == null ? "" : String(v))}">${escapeHtml(
-          v == null ? "" : String(v)
-        )}</td>`;
+        const text = v == null ? "" : String(v);
+        return `<td title="${escapeAttr(text)}">${escapeHtml(text)}</td>`;
       }).join("");
+      tr.innerHTML = `<td class="col-index">${index + 1}</td>${cells}`;
       tr.addEventListener("click", () => selectJob(job.job_id));
       tbody.appendChild(tr);
-    }
+    });
     table.appendChild(tbody);
     els.excelPreview.appendChild(table);
+  }
+
+  function syncActivePolling() {
+    const active = jobs.some((j) => j.status === "queued" || j.status === "processing");
+    if (active && readSession()) {
+      if (!activePollTimer) {
+        activePollTimer = setInterval(() => {
+          if (!readSession()) {
+            stopActivePolling();
+            return;
+          }
+          lastJobsSignature = "";
+          refreshJobs();
+        }, 5000);
+      }
+    } else {
+      stopActivePolling();
+    }
+  }
+
+  function stopActivePolling() {
+    if (activePollTimer) {
+      clearInterval(activePollTimer);
+      activePollTimer = null;
+    }
   }
 
   function renderProcessing() {
@@ -532,6 +566,7 @@
       lastJobsSignature = signature;
       jobs = enriched;
       renderAll();
+      syncActivePolling();
     } catch (err) {
       els.uploadStatus.textContent = err.message;
     }
