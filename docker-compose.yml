@@ -2,7 +2,7 @@ services:
   metadata-api:
     build: .
     ports:
-      - "${APP_PORT:-5005}:5005"
+      - "${APP_PORT:-5006}:5006"
     env_file:
       - .env
     environment:

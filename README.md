@@ -18,7 +18,7 @@ bash scripts/ec2_start.sh
 # sudo bash scripts/install_systemd.sh
 ```
 
-Open `http://<EC2_PUBLIC_IP>:5005/` → Unlock with `API_KEY` from `.env`.
+Open `http://<EC2_PUBLIC_IP>:5006/` → Unlock with `API_KEY` from `.env`.
 
 Ensure Ollama has `llama3.1:latest` and `bge-m3:latest`.
 
@@ -138,11 +138,11 @@ cp .env.example .env
 export API_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
 # or put API_KEY into .env
 
-uvicorn app.main:app --host 127.0.0.1 --port 5005 --workers 1
+uvicorn app.main:app --host 127.0.0.1 --port 5006 --workers 1
 ```
 
-Web UI: [http://127.0.0.1:5005/](http://127.0.0.1:5005/)  
-Swagger: [http://127.0.0.1:5005/docs](http://127.0.0.1:5005/docs)
+Web UI: [http://127.0.0.1:5006/](http://127.0.0.1:5006/)  
+Swagger: [http://127.0.0.1:5006/docs](http://127.0.0.1:5006/docs)
 
 The UI shows upload, sidebar file list, live processing %, and failed jobs. Enter your `API_KEY` in the sidebar.
 
@@ -164,7 +164,7 @@ cp .env.example .env
 # OLLAMA_BASE_URL=http://127.0.0.1:11434
 # Set a strong API_KEY
 
-uvicorn app.main:app --host 127.0.0.1 --port 5005 --workers 1
+uvicorn app.main:app --host 127.0.0.1 --port 5006 --workers 1
 ```
 
 Place the API behind nginx/TLS and keep Ollama private. Prefer HTTPS when the API talks to a remote Ollama over the network.
@@ -192,7 +192,7 @@ docker compose up --build -d
 ```bash
 curl -H "X-API-Key: $API_KEY" \
   -F "file=@document.pdf" \
-  http://127.0.0.1:5005/api/metadata
+  http://127.0.0.1:5006/api/metadata
 ```
 
 Response (`202`):
@@ -210,7 +210,7 @@ Response (`202`):
 
 ```bash
 curl -H "X-API-Key: $API_KEY" \
-  http://127.0.0.1:5005/api/metadata/JOB_ID
+  http://127.0.0.1:5006/api/metadata/JOB_ID
 ```
 
 ### Other endpoints

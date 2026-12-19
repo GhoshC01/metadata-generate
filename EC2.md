@@ -28,7 +28,7 @@ nano .env
 Minimum for same-EC2 Ollama:
 
 ```bash
-APP_PORT=5005
+APP_PORT=5006
 OLLAMA_BASE_URL=http://127.0.0.1:11434
 LLM_MODEL=llama3.1:latest
 EMBEDDING_MODEL=bge-m3:latest
@@ -71,10 +71,10 @@ sudo journalctl -u metadata-api -f
 
 ## 6) Open in browser
 
-- UI: `http://<EC2_PUBLIC_IP>:5005/`
-- Swagger: `http://<EC2_PUBLIC_IP>:5005/docs`
+- UI: `http://<EC2_PUBLIC_IP>:5006/`
+- Swagger: `http://<EC2_PUBLIC_IP>:5006/docs`
 
-AWS Security Group: allow inbound **TCP 5005** from your IP (or put nginx/TLS in front).
+AWS Security Group: allow inbound **TCP 5006** from your IP (or put nginx/TLS in front).
 
 Unlock the UI with the same `API_KEY` from `.env`.
 

@@ -3,7 +3,7 @@ FROM python:3.12-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    APP_PORT=5005
+    APP_PORT=5006
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr \
@@ -29,6 +29,6 @@ RUN mkdir -p /app/data/jobs /app/data/uploads /app/data/temp \
         /app/data/inbox /app/data/processing /app/data/completed \
         /app/data/failed /app/data/ocr
 
-EXPOSE 5005
+EXPOSE 5006
 
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${APP_PORT:-5005} --workers 1"]
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${APP_PORT:-5006} --workers 1"]

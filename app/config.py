@@ -19,7 +19,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_port: int = 5005
+    app_port: int = 5006
     api_key: str = ""
 
     ollama_base_url: str = "http://127.0.0.1:11434"

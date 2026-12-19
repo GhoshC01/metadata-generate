@@ -12,7 +12,7 @@ fi
 APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 SERVICE_USER="${SUDO_USER:-ubuntu}"
 PORT="$(grep -E '^APP_PORT=' "$APP_DIR/.env" 2>/dev/null | cut -d= -f2 || true)"
-PORT="${PORT:-5005}"
+PORT="${PORT:-5006}"
 
 cat >/etc/systemd/system/metadata-api.service <<EOF
 [Unit]

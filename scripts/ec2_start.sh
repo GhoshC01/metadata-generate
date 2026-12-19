@@ -23,7 +23,7 @@ set -a
 source .env
 set +a
 
-PORT="${APP_PORT:-5005}"
+PORT="${APP_PORT:-5006}"
 HOST="${APP_HOST:-0.0.0.0}"
 
 echo "Starting MetaFile on http://${HOST}:${PORT}"
