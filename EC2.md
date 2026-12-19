@@ -32,7 +32,8 @@ APP_PORT=5006
 OLLAMA_BASE_URL=http://127.0.0.1:11434
 LLM_MODEL=llama3.1:latest
 EMBEDDING_MODEL=bge-m3:latest
-API_KEY=your-strong-key
+API_KEY='your-strong-key'
+# If the key contains $ or !, keep single quotes (required).
 OCR_ENGINE=auto
 OCR_LANGUAGES=mar+hin+eng
 MAX_INBOX_PDFS=15
