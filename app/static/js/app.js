@@ -16,20 +16,30 @@
     "RECORD NO",
   ];
 
+  const FILTER_TITLES = {
+    all: "All files",
+    processing: "Processing",
+    completed: "Completed",
+    failed: "Failed",
+  };
+
+  const FILTER_HINTS = {
+    all: "Every uploaded PDF — click a completed file to edit metadata.",
+    processing: "Queued and in-progress jobs (FIFO).",
+    completed: "Finished PDFs with metadata ready to edit.",
+    failed: "Failed jobs — retry or delete.",
+  };
+
   const els = {
     apiKey: document.getElementById("apiKey"),
     fileList: document.getElementById("fileList"),
     fileEmpty: document.getElementById("fileEmpty"),
+    filesTitle: document.getElementById("filesTitle"),
+    filesHint: document.getElementById("filesHint"),
     dropzone: document.getElementById("dropzone"),
     fileInput: document.getElementById("fileInput"),
     browseBtn: document.getElementById("browseBtn"),
     uploadStatus: document.getElementById("uploadStatus"),
-    processingList: document.getElementById("processingList"),
-    processingEmpty: document.getElementById("processingEmpty"),
-    processingCount: document.getElementById("processingCount"),
-    failedList: document.getElementById("failedList"),
-    failedEmpty: document.getElementById("failedEmpty"),
-    failedCount: document.getElementById("failedCount"),
     healthPill: document.getElementById("healthPill"),
     toast: document.getElementById("toast"),
     countAll: document.getElementById("countAll"),
@@ -37,15 +47,17 @@
     countCompleted: document.getElementById("countCompleted"),
     countFailed: document.getElementById("countFailed"),
     inboxMeter: document.getElementById("inboxMeter"),
-    metaPanel: document.getElementById("metaPanel"),
+    metaModal: document.getElementById("metaModal"),
     metaForm: document.getElementById("metaForm"),
     metaFileLabel: document.getElementById("metaFileLabel"),
     metaSaveBtn: document.getElementById("metaSaveBtn"),
     metaDownloadBtn: document.getElementById("metaDownloadBtn"),
     metaDeleteBtn: document.getElementById("metaDeleteBtn"),
+    metaCloseBtn: document.getElementById("metaCloseBtn"),
     excelPreview: document.getElementById("excelPreview"),
     excelEmpty: document.getElementById("excelEmpty"),
     excelHint: document.getElementById("excelHint"),
+    excelNavCount: document.getElementById("excelNavCount"),
     downloadAllBtn: document.getElementById("downloadAllBtn"),
     keyGate: document.getElementById("keyGate"),
     sessionBar: document.getElementById("sessionBar"),
@@ -53,10 +65,14 @@
     loginBtn: document.getElementById("loginBtn"),
     logoutBtn: document.getElementById("logoutBtn"),
     refreshBtn: document.getElementById("refreshBtn"),
+    pageUpload: document.getElementById("pageUpload"),
+    pageFiles: document.getElementById("pageFiles"),
+    pageExcel: document.getElementById("pageExcel"),
   };
 
   let jobs = [];
   let filter = "all";
+  let currentPage = "upload";
   let selectedId = null;
   let toastTimer = null;
   let inboxCount = 0;
@@ -252,27 +268,61 @@
     els.inboxMeter.classList.toggle("is-full", inboxCount >= inboxLimit);
   }
 
-  function selectJob(jobId) {
+  function setPage(page, nextFilter) {
+    if (page === "excel") currentPage = "excel";
+    else if (page === "files") currentPage = "files";
+    else currentPage = "upload";
+
+    if (currentPage === "files" && nextFilter) {
+      filter = nextFilter;
+    }
+
+    els.pageUpload.hidden = currentPage !== "upload";
+    els.pageFiles.hidden = currentPage !== "files";
+    els.pageExcel.hidden = currentPage !== "excel";
+    els.pageUpload.classList.toggle("is-active", currentPage === "upload");
+    els.pageFiles.classList.toggle("is-active", currentPage === "files");
+    els.pageExcel.classList.toggle("is-active", currentPage === "excel");
+
+    document.querySelectorAll(".page-btn").forEach((btn) => {
+      const btnPage = btn.dataset.page || "upload";
+      const btnFilter = btn.dataset.filter || "";
+      const active =
+        btnPage === currentPage &&
+        (btnPage !== "files" || btnFilter === filter);
+      btn.classList.toggle("is-active", active);
+    });
+
+    if (currentPage === "files") {
+      if (els.filesTitle) els.filesTitle.textContent = FILTER_TITLES[filter] || "All files";
+      if (els.filesHint) els.filesHint.textContent = FILTER_HINTS[filter] || FILTER_HINTS.all;
+      renderFiles();
+    }
+  }
+
+  function selectJob(jobId, { openModal = true } = {}) {
     selectedId = jobId;
     const job = jobs.find((j) => j.job_id === jobId);
-    renderSidebar();
+    renderFiles();
     renderExcelPreview();
     if (job && job.status === "completed" && job.metadata) {
-      showMetadataEditor(job);
-    } else {
+      if (openModal) showMetadataEditor(job);
+    } else if (openModal) {
       hideMetadataEditor();
     }
   }
 
   function hideMetadataEditor() {
     editingJobId = null;
-    els.metaPanel.hidden = true;
+    els.metaModal.hidden = true;
     els.metaForm.innerHTML = "";
+    document.body.classList.remove("modal-open");
   }
 
   function showMetadataEditor(job) {
     editingJobId = job.job_id;
-    els.metaPanel.hidden = false;
+    els.metaModal.hidden = false;
+    document.body.classList.add("modal-open");
     els.metaFileLabel.textContent = `${job.file_name || "document.pdf"} · ${job.job_id}`;
     els.metaForm.innerHTML = "";
     const meta = job.metadata || {};
@@ -309,35 +359,7 @@
     return out;
   }
 
-  function renderSidebar() {
-    const visible = jobs.filter(matchesFilter);
-    els.fileList.innerHTML = "";
-    els.fileEmpty.hidden = visible.length > 0;
-
-    for (const job of visible) {
-      const li = document.createElement("li");
-      li.className = "file-item" + (job.job_id === selectedId ? " is-selected" : "");
-      li.innerHTML = `
-        <p class="file-name">${escapeHtml(job.file_name || "document.pdf")}</p>
-        <p class="file-meta">
-          <span><span class="status-dot ${job.status}"></span>${job.status}</span>
-          <span>${job.progress || 0}%</span>
-          <span>${escapeHtml(job.folder || "—")}</span>
-        </p>
-        ${
-          canDelete(job)
-            ? `<div class="file-actions"><button type="button" class="btn-delete" data-delete="${job.job_id}">Delete</button></div>`
-            : ""
-        }
-      `;
-      li.querySelector("[data-delete]")?.addEventListener("click", (e) => {
-        e.stopPropagation();
-        deleteJob(job.job_id, job.file_name);
-      });
-      li.addEventListener("click", () => selectJob(job.job_id));
-      els.fileList.appendChild(li);
-    }
-
+  function updateNavCounts() {
     const processing = jobs.filter((j) => j.status === "queued" || j.status === "processing");
     const completed = jobs.filter((j) => j.status === "completed");
     const failed = jobs.filter((j) => j.status === "failed");
@@ -345,20 +367,79 @@
     els.countProcessing.textContent = String(processing.length);
     els.countCompleted.textContent = String(completed.length);
     els.countFailed.textContent = String(failed.length);
+    if (els.excelNavCount) els.excelNavCount.textContent = String(completed.length);
     updateInboxMeter();
   }
 
-  function renderExcelPreview() {
-    // Join rows in FIFO upload order as each PDF completes.
-    const completed = jobs
+  function renderFiles() {
+    updateNavCounts();
+    if (!els.fileList) return;
+
+    const visible = jobs
+      .filter(matchesFilter)
+      .slice()
+      .sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")));
+
+    els.fileList.innerHTML = "";
+    els.fileEmpty.hidden = visible.length > 0;
+    if (els.filesTitle) els.filesTitle.textContent = FILTER_TITLES[filter] || "All files";
+    if (els.filesHint) els.filesHint.textContent = FILTER_HINTS[filter] || FILTER_HINTS.all;
+
+    for (const job of visible) {
+      const li = document.createElement("li");
+      li.className = "file-item" + (job.job_id === selectedId ? " is-selected" : "");
+      const stage = stageLabel(job.stage, job.status);
+      const actions = [];
+      if (job.status === "failed") {
+        actions.push(`<button type="button" class="btn-ghost" data-retry="${job.job_id}">Retry</button>`);
+      }
+      if (canDelete(job)) {
+        actions.push(`<button type="button" class="btn-delete" data-delete="${job.job_id}">Delete</button>`);
+      }
+      li.innerHTML = `
+        <p class="file-name">${escapeHtml(job.file_name || "document.pdf")}</p>
+        <p class="file-meta">
+          <span><span class="status-dot ${job.status}"></span>${job.status}</span>
+          <span>${job.progress || 0}%</span>
+          <span>${escapeHtml(stage)}</span>
+          <span>${escapeHtml(job.folder || "—")}</span>
+        </p>
+        ${
+          job.status === "failed" && job.error
+            ? `<p class="file-error">${escapeHtml(job.error)}</p>`
+            : ""
+        }
+        ${actions.length ? `<div class="file-actions">${actions.join("")}</div>` : ""}
+      `;
+      li.querySelector("[data-delete]")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        deleteJob(job.job_id, job.file_name);
+      });
+      li.querySelector("[data-retry]")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        retryJob(job.job_id);
+      });
+      li.addEventListener("click", () => selectJob(job.job_id));
+      els.fileList.appendChild(li);
+    }
+  }
+
+  function completedJobsOrdered() {
+    return jobs
       .filter((j) => j.status === "completed" && j.metadata)
       .slice()
       .sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")));
+  }
+
+  function renderExcelPreview() {
+    const completed = completedJobsOrdered();
 
     els.excelPreview.innerHTML = "";
     els.excelEmpty.hidden = completed.length > 0;
     if (els.excelHint) {
-      els.excelHint.textContent = `${completed.length} row${completed.length === 1 ? "" : "s"} · joined in upload order`;
+      els.excelHint.textContent = completed.length
+        ? `${completed.length} row${completed.length === 1 ? "" : "s"} · click a row to edit · joined in upload order`
+        : "0 rows · finished PDFs join here one by one";
     }
     if (!completed.length) return;
 
@@ -411,71 +492,12 @@
     }
   }
 
-  function renderProcessing() {
-    const active = jobs
-      .filter((j) => j.status === "queued" || j.status === "processing")
-      .slice()
-      .sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")));
-    els.processingList.innerHTML = "";
-    els.processingEmpty.hidden = active.length > 0;
-    els.processingCount.textContent = `${active.length} in queue`;
-
-    for (const job of active) {
-      const pct = Math.max(0, Math.min(100, Number(job.progress) || 0));
-      const pages =
-        job.total_pages != null
-          ? `${job.processed_pages ?? 0}/${job.total_pages} pages`
-          : "waiting";
-      const card = document.createElement("article");
-      card.className = "progress-card";
-      card.innerHTML = `
-        <div class="progress-top">
-          <p class="progress-name">${escapeHtml(job.file_name || "document.pdf")}</p>
-          <div class="progress-pct">${pct}%</div>
-        </div>
-        <p class="progress-stage">${escapeHtml(stageLabel(job.stage, job.status))} · ${pages}</p>
-        <div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
-      `;
-      els.processingList.appendChild(card);
-    }
-  }
-
-  function renderFailed() {
-    const failed = jobs.filter((j) => j.status === "failed");
-    els.failedList.innerHTML = "";
-    els.failedEmpty.hidden = failed.length > 0;
-    els.failedCount.textContent = String(failed.length);
-
-    for (const job of failed) {
-      const card = document.createElement("article");
-      card.className = "failed-card";
-      card.innerHTML = `
-        <div class="failed-top">
-          <p class="failed-name">${escapeHtml(job.file_name || "document.pdf")}</p>
-          <div style="display:flex;gap:0.4rem;">
-            <button type="button" class="btn-ghost" data-retry="${job.job_id}">Retry</button>
-            <button type="button" class="btn-ghost" data-delete="${job.job_id}">Delete</button>
-          </div>
-        </div>
-        <p class="failed-error">${escapeHtml(job.error || "Unknown error")}</p>
-      `;
-      card.querySelector("[data-retry]")?.addEventListener("click", () => retryJob(job.job_id));
-      card.querySelector("[data-delete]")?.addEventListener("click", () =>
-        deleteJob(job.job_id, job.file_name)
-      );
-      els.failedList.appendChild(card);
-    }
-  }
-
   function renderAll() {
-    renderSidebar();
+    renderFiles();
     renderExcelPreview();
-    renderProcessing();
-    renderFailed();
     if (editingJobId) {
       const job = jobs.find((j) => j.job_id === editingJobId);
       if (job && job.status === "completed" && job.metadata) {
-        // Keep editor open; only refresh values if user isn't focused in a field
         const active = document.activeElement;
         const editing =
           active && els.metaForm.contains(active) && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
@@ -775,12 +797,11 @@
   }
 
   function wireNav() {
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
+    document.querySelectorAll(".page-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("is-active"));
-        btn.classList.add("is-active");
-        filter = btn.dataset.filter || "all";
-        renderSidebar();
+        const page = btn.dataset.page || "upload";
+        const nextFilter = btn.dataset.filter || undefined;
+        setPage(page, nextFilter);
       });
     });
   }
@@ -797,6 +818,13 @@
       if (!editingJobId) return;
       const job = jobs.find((j) => j.job_id === editingJobId);
       deleteJob(editingJobId, job?.file_name);
+    });
+    els.metaCloseBtn.addEventListener("click", () => hideMetadataEditor());
+    els.metaModal.querySelectorAll("[data-close-modal]").forEach((el) => {
+      el.addEventListener("click", () => hideMetadataEditor());
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !els.metaModal.hidden) hideMetadataEditor();
     });
     els.downloadAllBtn.addEventListener("click", () => downloadExcel(null));
   }
@@ -831,6 +859,7 @@
     wireUpload();
     wireNav();
     wireMeta();
+    setPage("upload");
 
     loadUiConfig().then(() => {
       const session = readSession();

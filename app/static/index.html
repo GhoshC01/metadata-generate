@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Noto+Sans+Devanagari:wght@400;600&family=Sora:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/static/css/styles.css?v=20260320c" />
+    <link rel="stylesheet" href="/static/css/styles.css?v=20260320e" />
   </head>
   <body>
     <div class="app">
@@ -36,99 +36,107 @@
           </div>
         </div>
 
-        <nav class="side-nav" aria-label="File filters">
-          <button type="button" class="nav-btn is-active" data-filter="all">
+        <nav class="page-nav" aria-label="Pages">
+          <button type="button" class="page-btn is-active" data-page="upload">Upload</button>
+          <button type="button" class="page-btn" data-page="files" data-filter="all">
             All files <span id="countAll">0</span>
           </button>
-          <button type="button" class="nav-btn" data-filter="processing">
+          <button type="button" class="page-btn" data-page="files" data-filter="processing">
             Processing <span id="countProcessing">0</span>
           </button>
-          <button type="button" class="nav-btn" data-filter="completed">
+          <button type="button" class="page-btn" data-page="files" data-filter="completed">
             Completed <span id="countCompleted">0</span>
           </button>
-          <button type="button" class="nav-btn" data-filter="failed">
+          <button type="button" class="page-btn" data-page="files" data-filter="failed">
             Failed <span id="countFailed">0</span>
+          </button>
+          <button type="button" class="page-btn" data-page="excel">
+            Excel metadata <span id="excelNavCount">0</span>
           </button>
         </nav>
 
         <p id="inboxMeter" class="inbox-meter">Inbox 0 / 15</p>
-
-        <div class="file-list-wrap">
-          <h2 class="side-heading">Files</h2>
-          <ul id="fileList" class="file-list"></ul>
-          <p id="fileEmpty" class="empty-hint">No files yet. Upload a PDF.</p>
-        </div>
+        <div id="healthPill" class="health-pill side-health" title="API health">…</div>
       </aside>
 
       <main class="main">
-        <header class="main-header">
-          <div>
-            <h1>Upload &amp; track</h1>
-            <p class="lede">Each finished PDF adds one row to the Excel sheet below — in upload order.</p>
-          </div>
-          <div id="healthPill" class="health-pill" title="API health">…</div>
-        </header>
-
-        <section class="upload-panel" aria-labelledby="uploadTitle">
-          <h2 id="uploadTitle" class="sr-only">Upload</h2>
-          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload PDF">
-            <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple hidden />
-            <div class="drop-visual" aria-hidden="true"></div>
-            <p class="drop-title">Drop PDF here</p>
-            <p class="drop-sub">only PDF · 1 per second · inbox max 15</p>
-            <button type="button" id="browseBtn" class="btn-primary">Choose files</button>
-          </div>
-          <p id="uploadStatus" class="upload-status" aria-live="polite"></p>
-        </section>
-
-        <section class="panel excel-page" aria-labelledby="excelTitle">
-          <div class="panel-head">
+        <div id="pageUpload" class="page is-active">
+          <header class="main-header">
             <div>
-              <h2 id="excelTitle">Excel sheet</h2>
-              <p id="excelHint" class="excel-hint">0 rows · rows join as each PDF completes</p>
+              <h1>Upload</h1>
+              <p class="lede">Drop PDFs here. Track them under All files; finished rows join Excel metadata.</p>
             </div>
-            <div class="meta-actions">
+          </header>
+
+          <section class="upload-panel" aria-labelledby="uploadTitle">
+            <h2 id="uploadTitle" class="sr-only">Upload</h2>
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload PDF">
+              <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple hidden />
+              <div class="drop-visual" aria-hidden="true"></div>
+              <p class="drop-title">Drop PDF here</p>
+              <p class="drop-sub">only PDF · 1 per second · inbox max 15</p>
+              <button type="button" id="browseBtn" class="btn-primary">Choose files</button>
+            </div>
+            <p id="uploadStatus" class="upload-status" aria-live="polite"></p>
+          </section>
+        </div>
+
+        <div id="pageFiles" class="page" hidden>
+          <header class="main-header">
+            <div>
+              <h1 id="filesTitle">All files</h1>
+              <p id="filesHint" class="lede">Browse queued, processing, completed, and failed jobs.</p>
+            </div>
+          </header>
+
+          <section class="panel files-page" aria-labelledby="filesTitle">
+            <ul id="fileList" class="files-grid"></ul>
+            <p id="fileEmpty" class="empty-hint">No files yet. Upload a PDF.</p>
+          </section>
+        </div>
+
+        <div id="pageExcel" class="page" hidden>
+          <header class="main-header excel-header">
+            <div>
+              <h1>Excel metadata</h1>
+              <p id="excelHint" class="lede">0 rows · click a row to edit</p>
+            </div>
+            <div class="excel-toolbar">
               <button type="button" id="downloadAllBtn" class="btn-primary">Download Excel</button>
             </div>
-          </div>
-          <div id="excelPreview" class="excel-sheet"></div>
-          <p id="excelEmpty" class="empty-hint">No completed metadata yet. Upload PDFs — finished ones appear here one by one.</p>
-        </section>
+          </header>
 
-        <section id="metaPanel" class="panel meta-panel" aria-labelledby="metaTitle" hidden>
-          <div class="panel-head">
-            <h2 id="metaTitle">Edit metadata</h2>
-            <div class="meta-actions">
-              <button type="button" id="metaSaveBtn" class="btn-primary">Save</button>
-              <button type="button" id="metaDownloadBtn" class="btn-ghost">Download Excel</button>
-              <button type="button" id="metaDeleteBtn" class="btn-ghost danger">Delete</button>
-            </div>
-          </div>
-          <p id="metaFileLabel" class="meta-file-label"></p>
-          <form id="metaForm" class="meta-form"></form>
-        </section>
-
-        <section class="panel" aria-labelledby="processingTitle">
-          <div class="panel-head">
-            <h2 id="processingTitle">Processing</h2>
-            <span id="processingCount" class="badge">0 active</span>
-          </div>
-          <div id="processingList" class="progress-list"></div>
-          <p id="processingEmpty" class="empty-hint">No files processing right now.</p>
-        </section>
-
-        <section class="panel panel-failed" aria-labelledby="failedTitle">
-          <div class="panel-head">
-            <h2 id="failedTitle">Failed</h2>
-            <span id="failedCount" class="badge badge-danger">0</span>
-          </div>
-          <div id="failedList" class="failed-list"></div>
-          <p id="failedEmpty" class="empty-hint">No failed jobs.</p>
-        </section>
+          <section class="panel excel-page" aria-labelledby="excelTitle">
+            <h2 id="excelTitle" class="sr-only">Excel sheet</h2>
+            <div id="excelPreview" class="excel-sheet"></div>
+            <p id="excelEmpty" class="empty-hint">
+              No completed metadata yet. Upload PDFs — finished ones join here one by one.
+            </p>
+          </section>
+        </div>
       </main>
     </div>
 
+    <div id="metaModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="metaTitle">
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <h2 id="metaTitle">Edit metadata</h2>
+            <p id="metaFileLabel" class="meta-file-label"></p>
+          </div>
+          <button type="button" id="metaCloseBtn" class="modal-close" aria-label="Close">×</button>
+        </div>
+        <form id="metaForm" class="meta-form"></form>
+        <div class="modal-actions">
+          <button type="button" id="metaSaveBtn" class="btn-primary">Save</button>
+          <button type="button" id="metaDownloadBtn" class="btn-ghost">Download Excel</button>
+          <button type="button" id="metaDeleteBtn" class="btn-ghost danger">Delete</button>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" class="toast" hidden></div>
-    <script src="/static/js/app.js?v=20260320c"></script>
+    <script src="/static/js/app.js?v=20260320e"></script>
   </body>
 </html>
