@@ -1,0 +1,68 @@
+{
+  "info": {
+    "name": "PDF Metadata Extraction API",
+    "description": "Upload a PDF and poll for one consolidated metadata record.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://127.0.0.1:5005"},
+    {"key": "api_key", "value": "REPLACE_ME"},
+    {"key": "job_id", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/health"
+      }
+    },
+    {
+      "name": "Submit PDF",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "X-API-Key", "value": "{{api_key}}"}
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {"key": "file", "type": "file", "src": ""}
+          ]
+        },
+        "url": "{{base_url}}/api/metadata"
+      }
+    },
+    {
+      "name": "Get Job Status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {"key": "X-API-Key", "value": "{{api_key}}"}
+        ],
+        "url": "{{base_url}}/api/metadata/{{job_id}}"
+      }
+    },
+    {
+      "name": "List Jobs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {"key": "X-API-Key", "value": "{{api_key}}"}
+        ],
+        "url": "{{base_url}}/api/jobs"
+      }
+    },
+    {
+      "name": "Retry Job",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "X-API-Key", "value": "{{api_key}}"}
+        ],
+        "url": "{{base_url}}/api/metadata/{{job_id}}/retry"
+      }
+    }
+  ]
+}

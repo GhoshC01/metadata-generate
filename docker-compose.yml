@@ -1,0 +1,17 @@
+services:
+  metadata-api:
+    build: .
+    ports:
+      - "${APP_PORT:-5005}:5005"
+    env_file:
+      - .env
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      API_KEY: ${API_KEY}
+      OCR_ENGINE: ${OCR_ENGINE:-auto}
+      MAX_WORKERS: ${MAX_WORKERS:-1}
+    volumes:
+      - ./data:/app/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

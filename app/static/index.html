@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MetaFile — PDF Metadata</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Noto+Sans+Devanagari:wght@400;600&family=Sora:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/styles.css?v=20260320b" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <p class="brand-mark">MetaFile</p>
+          <p class="brand-sub">PDF → Metadata</p>
+        </div>
+
+        <div id="keyGate" class="key-gate">
+          <label class="key-field">
+            <span>API Key</span>
+            <input id="apiKey" type="password" placeholder="X-API-Key" autocomplete="off" />
+          </label>
+          <button type="button" id="loginBtn" class="btn-side login-btn">Unlock</button>
+        </div>
+
+        <div id="sessionBar" class="session-bar" hidden>
+          <p id="sessionLabel" class="session-label">Session active</p>
+          <div class="session-actions">
+            <button type="button" id="refreshBtn" class="btn-side">Refresh</button>
+            <button type="button" id="logoutBtn" class="btn-side">Logout</button>
+          </div>
+        </div>
+
+        <nav class="side-nav" aria-label="File filters">
+          <button type="button" class="nav-btn is-active" data-filter="all">
+            All files <span id="countAll">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-filter="processing">
+            Processing <span id="countProcessing">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-filter="completed">
+            Completed <span id="countCompleted">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-filter="failed">
+            Failed <span id="countFailed">0</span>
+          </button>
+        </nav>
+
+        <p id="inboxMeter" class="inbox-meter">Inbox 0 / 15</p>
+
+        <div class="file-list-wrap">
+          <h2 class="side-heading">Files</h2>
+          <ul id="fileList" class="file-list"></ul>
+          <p id="fileEmpty" class="empty-hint">No files yet. Upload a PDF.</p>
+        </div>
+
+        <div class="side-excel">
+          <div class="side-excel-head">
+            <h2 class="side-heading">Excel preview</h2>
+            <button type="button" id="downloadAllBtn" class="btn-side">Download all</button>
+          </div>
+          <div id="excelPreview" class="excel-preview"></div>
+          <p id="excelEmpty" class="empty-hint">Completed metadata rows appear here.</p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="main-header">
+          <div>
+            <h1>Upload &amp; track</h1>
+            <p class="lede">Select a completed file to view / edit metadata. Download Excel anytime.</p>
+          </div>
+          <div id="healthPill" class="health-pill" title="API health">…</div>
+        </header>
+
+        <section class="upload-panel" aria-labelledby="uploadTitle">
+          <h2 id="uploadTitle" class="sr-only">Upload</h2>
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload PDF">
+            <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple hidden />
+            <div class="drop-visual" aria-hidden="true"></div>
+            <p class="drop-title">Drop PDF here</p>
+            <p class="drop-sub">only PDF · 1 per second · inbox max 15</p>
+            <button type="button" id="browseBtn" class="btn-primary">Choose files</button>
+          </div>
+          <p id="uploadStatus" class="upload-status" aria-live="polite"></p>
+        </section>
+
+        <section id="metaPanel" class="panel meta-panel" aria-labelledby="metaTitle" hidden>
+          <div class="panel-head">
+            <h2 id="metaTitle">Metadata</h2>
+            <div class="meta-actions">
+              <button type="button" id="metaSaveBtn" class="btn-primary">Save</button>
+              <button type="button" id="metaDownloadBtn" class="btn-ghost">Download Excel</button>
+              <button type="button" id="metaDeleteBtn" class="btn-ghost danger">Delete</button>
+            </div>
+          </div>
+          <p id="metaFileLabel" class="meta-file-label"></p>
+          <form id="metaForm" class="meta-form"></form>
+        </section>
+
+        <section class="panel" aria-labelledby="processingTitle">
+          <div class="panel-head">
+            <h2 id="processingTitle">Processing</h2>
+            <span id="processingCount" class="badge">0 active</span>
+          </div>
+          <div id="processingList" class="progress-list"></div>
+          <p id="processingEmpty" class="empty-hint">No files processing right now.</p>
+        </section>
+
+        <section class="panel panel-failed" aria-labelledby="failedTitle">
+          <div class="panel-head">
+            <h2 id="failedTitle">Failed</h2>
+            <span id="failedCount" class="badge badge-danger">0</span>
+          </div>
+          <div id="failedList" class="failed-list"></div>
+          <p id="failedEmpty" class="empty-hint">No failed jobs.</p>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <script src="/static/js/app.js?v=20260320b"></script>
+  </body>
+</html>
